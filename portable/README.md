@@ -118,5 +118,5 @@ zcode.exe login
 
 ## 许可与声明
 
-- 启动器源码（`zcode-rs`）采用 Apache-2.0 许可，详见本目录 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
+- 启动器源码（`ikreva/zcode-cli`）采用 Apache-2.0 许可，详见本目录 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
 - 本便携包内置的第三方与上游组件（Node.js、ZCode、`zcode-app-cli`、`zcode-acp-server` 及其他依赖）均保留各自原有许可协议与版权声明，详见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)、[runtime/LICENSE](runtime/LICENSE) 以及 `node_modules\` 内各包的 `LICENSE` / `LICENSES` 文件。

@@ -1,6 +1,6 @@
 <div align="center">
 
-# zcode-rs
+# zcode-cli
 
 **ZCode CLI 与 ACP Server 的 Windows 便携版 Rust 启动器及一键打包工具**
 
@@ -14,7 +14,7 @@
 
 ---
 
-`zcode-rs` 用于构建开箱即用的 Windows（`x64` / `ARM64`）绿色便携目录，内含原生 Rust 启动器（`zcode.exe`、`zcode-acp.exe`）、内置 Node.js 24 运行时以及上游 `zcode-app-cli` 与 `zcode-acp-server`。
+`zcode-cli` 用于构建开箱即用的 Windows（`x64` / `ARM64`）绿色便携目录，内含原生 Rust 启动器（`zcode.exe`、`zcode-acp.exe`）、内置 Node.js 24 运行时以及上游 `zcode-app-cli` 与 `zcode-acp-server`。
 
 > **为何仅提供 Windows 版本？** Linux 与 macOS 通常自带或易于管理 Node 环境，直接使用上游 npm 包或桌面版即可，无需额外做便携目录。
 
@@ -121,13 +121,13 @@ cargo clippy --all-targets -- -D warnings
 
 本仓库的原创源码（Rust 启动器、打包与自检脚本、文档）采用 **[Apache License 2.0](LICENSE)** 开源许可。
 
-> **免责声明：** `zcode-rs` 为非官方社区便携封装与启动器项目，与 Z.AI / ZCode、`zcode-cli` 或 `zcode-acp` 无官方隶属或背书关系。
+> **免责声明：** 本仓库（`ikreva/zcode-cli`）为非官方社区便携封装与启动器项目，与 Z.AI / ZCode、`kingsword09/zcode-cli` 或 `william0wang/zcode-acp` 无官方隶属或背书关系。
 
 打包产出的便携压缩包中包含以下上游及第三方组件，所有组件均继续适用其各自原有许可协议，并在产物中完整保留原始许可与声明文件（`LICENSE`、`NOTICE`、`THIRD-PARTY-NOTICES.md`、`runtime\LICENSE` 及 `node_modules\...\LICENSE*`）：
 
 | 组件 | 许可证 | 上游地址 |
 | --- | --- | --- |
-| `zcode-rs` 启动器与脚本 | Apache-2.0 | [LICENSE](LICENSE) · [NOTICE](NOTICE) |
+| `ikreva/zcode-cli` 启动器与脚本 | Apache-2.0 | [LICENSE](LICENSE) · [NOTICE](NOTICE) |
 | ZCode 运行时（经由 `zcode-app-cli`） | Apache-2.0 及附带声明 | [zai-org/ZCode](https://github.com/zai-org/ZCode) |
 | `zcode-app-cli` | MIT | [kingsword09/zcode-cli](https://github.com/kingsword09/zcode-cli) |
 | `zcode-acp-server` | Apache-2.0 | [william0wang/zcode-acp](https://github.com/william0wang/zcode-acp) |

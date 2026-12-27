@@ -1,6 +1,6 @@
 <div align="center">
 
-# zcode-rs
+# zcode-cli
 
 **Portable Windows Rust launchers & one-shot packager for ZCode CLI and ACP Server**
 
@@ -14,7 +14,7 @@
 
 ---
 
-`zcode-rs` builds self-contained, zero-install portable Windows folders (`x64` and `ARM64`) containing native Rust launchers (`zcode.exe`, `zcode-acp.exe`), a bundled Node.js 24 runtime, and the upstream `zcode-app-cli` and `zcode-acp-server` packages.
+`zcode-cli` builds self-contained, zero-install portable Windows folders (`x64` and `ARM64`) containing native Rust launchers (`zcode.exe`, `zcode-acp.exe`), a bundled Node.js 24 runtime, and the upstream `zcode-app-cli` and `zcode-acp-server` packages.
 
 > **Why Windows only?** Linux and macOS environments typically have Node.js available and can use the upstream npm packages or desktop builds directly.
 
@@ -121,13 +121,13 @@ cargo clippy --all-targets -- -D warnings
 
 This repository's original source code (Rust launchers, build/verification scripts, and documentation) is licensed under the **[Apache License 2.0](LICENSE)**.
 
-> **Disclaimer:** `zcode-rs` is an unofficial community packaging and launcher project and is not affiliated with or endorsed by Z.AI / ZCode, `zcode-cli`, or `zcode-acp`.
+> **Disclaimer:** This repository (`ikreva/zcode-cli`) is an unofficial community packaging and launcher project and is not affiliated with or endorsed by Z.AI / ZCode, `kingsword09/zcode-cli`, or `william0wang/zcode-acp`.
 
 Portable release archives bundle third-party and upstream components under their own respective licenses, with all original license and notice files preserved unmodified (`LICENSE`, `NOTICE`, `THIRD-PARTY-NOTICES.md`, `runtime\LICENSE`, and `node_modules\...\LICENSE*`):
 
 | Component | License | Upstream |
 | --- | --- | --- |
-| `zcode-rs` launchers & scripts | Apache-2.0 | [LICENSE](LICENSE) · [NOTICE](NOTICE) |
+| `ikreva/zcode-cli` launchers & scripts | Apache-2.0 | [LICENSE](LICENSE) · [NOTICE](NOTICE) |
 | ZCode runtime (via `zcode-app-cli`) | Apache-2.0 + notices | [zai-org/ZCode](https://github.com/zai-org/ZCode) |
 | `zcode-app-cli` | MIT | [kingsword09/zcode-cli](https://github.com/kingsword09/zcode-cli) |
 | `zcode-acp-server` | Apache-2.0 | [william0wang/zcode-acp](https://github.com/william0wang/zcode-acp) |

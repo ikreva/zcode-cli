@@ -1,7 +1,7 @@
-zcode-rs
-Copyright 2026 zcode-rs Contributors
+ikreva/zcode-cli
+Copyright 2026 ikreva/zcode-cli Contributors
 
-This product includes software developed by the zcode-rs project.
+This product includes software developed by the ikreva/zcode-cli project.
 Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Scope
@@ -15,8 +15,9 @@ portable release archives.
 Non-Affiliation
 ---------------
 This is an unofficial community packaging and launcher project. It is not
-affiliated with, sponsored by, or endorsed by Z.AI / ZCode, zcode-cli, or
-zcode-acp. All trademarks and product names belong to their respective owners.
+affiliated with, sponsored by, or endorsed by Z.AI / ZCode,
+kingsword09/zcode-cli, or william0wang/zcode-acp. All trademarks and product
+names belong to their respective owners.
 
 Upstream Components & Attribution
 ---------------------------------

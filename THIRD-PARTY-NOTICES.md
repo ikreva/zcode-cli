@@ -2,7 +2,7 @@
 
 This document lists the third-party software components statically linked into
 the `zcode.exe` / `zcode-acp.exe` Rust launchers or redistributed in the
-portable Windows release archives produced by `zcode-rs`.
+portable Windows release archives produced by `ikreva/zcode-cli`.
 
 Every bundled upstream `LICENSE`, `NOTICE`, and third-party notice file is
 preserved unmodified in the portable distribution.
