@@ -77,7 +77,7 @@ jobs:
           $lock = Get-Content portable/package-lock.json -Raw | ConvertFrom-Json -AsHashtable
           $acp = $lock.packages['node_modules/zcode-acp-server'].version
           $cli = $lock.packages['node_modules/zcode-app-cli'].version
-          $tag = "v$cli-acp$acp"
+          $tag = "v$cli"
           "acp=$acp" >> $env:GITHUB_OUTPUT
           "cli=$cli" >> $env:GITHUB_OUTPUT
           "tag=$tag" >> $env:GITHUB_OUTPUT
@@ -197,17 +197,22 @@ jobs:
         run: |
           set -euo pipefail
           ls -la artifacts
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" artifacts/*.zip --clobber --repo "$GITHUB_REPOSITORY"
-          else
-            gh release create "$TAG" artifacts/*.zip --repo "$GITHUB_REPOSITORY" \
-              --title "ZCode $CLI (ACP $ACP)" \
-              --notes "Portable ZCode for Windows x64 and ARM64.
+          NOTES="Portable ZCode for Windows x64 and ARM64.
 
+          ### Included Versions
           - [zcode-app-cli](https://github.com/kingsword09/zcode-cli): \`$CLI\`
           - [zcode-acp-server](https://github.com/william0wang/zcode-acp): \`$ACP\`
           - [Node.js](https://nodejs.org/): latest 24.x (bundled per architecture)
 
           Unpack and run \`zcode.exe\`, or point your ACP client at \`zcode-acp.exe\`.
           See \`LICENSE\`, \`NOTICE\`, \`THIRD-PARTY-NOTICES.md\`, and \`runtime/LICENSE\` inside the archive for full license and upstream attribution details."
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" artifacts/*.zip --clobber --repo "$GITHUB_REPOSITORY"
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --title "ZCode $TAG" \
+              --notes "$NOTES"
+          else
+            gh release create "$TAG" artifacts/*.zip --repo "$GITHUB_REPOSITORY" \
+              --title "ZCode $TAG" \
+              --notes "$NOTES"
           fi
