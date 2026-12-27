@@ -45,8 +45,9 @@ jobs:
           } finally {
             Pop-Location
           }
-          git diff --quiet -- portable/package.json portable/package-lock.json
-          $changed = ($LASTEXITCODE -ne 0)
+          $diffFiles = @(git diff --name-only -- portable/package.json portable/package-lock.json)
+          if ($LASTEXITCODE -ne 0) { throw "git diff failed with exit code $LASTEXITCODE" }
+          $changed = ($diffFiles.Count -gt 0)
           "changed=$($changed.ToString().ToLower())" >> $env:GITHUB_OUTPUT
 
       - name: Commit synced lockfile
@@ -91,8 +92,14 @@ jobs:
           $changed = '${{ steps.update.outputs.changed }}' -eq 'true'
           $force = '${{ inputs.force }}' -eq 'true'
           $exists = $false
-          gh release view $tag --repo '${{ github.repository }}' *> $null
-          if ($LASTEXITCODE -eq 0) { $exists = $true }
+          $prevNativePref = $PSNativeCommandUseErrorActionPreference
+          $PSNativeCommandUseErrorActionPreference = $false
+          try {
+            gh release view $tag --repo '${{ github.repository }}' *> $null
+            if ($LASTEXITCODE -eq 0) { $exists = $true }
+          } finally {
+            $PSNativeCommandUseErrorActionPreference = $prevNativePref
+          }
           $run = $force -or $changed -or (-not $exists)
           "run=$($run.ToString().ToLower())" >> $env:GITHUB_OUTPUT
           Write-Host "tag=$tag changed=$changed force=$force exists=$exists run=$run"
