@@ -1,0 +1,7 @@
+[target.x86_64-pc-windows-msvc]
+# 静态链接 CRT：产物不再依赖 VCRUNTIME140.dll / UCRT
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[target.aarch64-pc-windows-msvc]
+# 静态链接 CRT：产物不再依赖 VCRUNTIME140.dll / UCRT
+rustflags = ["-C", "target-feature=+crt-static"]

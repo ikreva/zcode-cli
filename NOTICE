@@ -1,0 +1,43 @@
+zcode-rs
+Copyright 2026 zcode-rs Contributors
+
+This product includes software developed by the zcode-rs project.
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Scope
+-----
+The root LICENSE file covers only this repository's original source code
+(the Rust launchers under src/ and tests/, the build/verification scripts,
+and the project documentation). It does not grant rights to or alter the
+license terms of any upstream or third-party components redistributed in
+portable release archives.
+
+Non-Affiliation
+---------------
+This is an unofficial community packaging and launcher project. It is not
+affiliated with, sponsored by, or endorsed by Z.AI / ZCode, zcode-cli, or
+zcode-acp. All trademarks and product names belong to their respective owners.
+
+Upstream Components & Attribution
+---------------------------------
+Portable release archives built by this project bundle and redistribute the
+following upstream components under their own respective licenses:
+
+1. ZCode (https://github.com/zai-org/ZCode)
+   Licensed under the Apache License, Version 2.0.
+   Upstream LICENSE, NOTICE, and third-party notices are preserved in
+   node_modules/zcode-app-cli/LICENSES/.
+
+2. zcode-app-cli (https://github.com/kingsword09/zcode-cli)
+   Wrapper and automation code licensed under the MIT License
+   (node_modules/zcode-app-cli/LICENSE).
+
+3. zcode-acp-server (https://github.com/william0wang/zcode-acp)
+   Licensed under the Apache License, Version 2.0
+   (node_modules/zcode-acp-server/LICENSE).
+
+4. Node.js (https://nodejs.org / https://github.com/nodejs/node)
+   Licensed under the MIT License and bundled third-party licenses.
+   The complete Node.js LICENSE file is included at runtime/LICENSE.
+
+See THIRD-PARTY-NOTICES.md for the full component and license inventory.

@@ -1,0 +1,203 @@
+name: Sync upstream & release
+
+on:
+  schedule:
+    # daily; picks up new zcode-app-cli / zcode-acp-server versions and rebuilds
+    - cron: '37 3 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild and overwrite the release even if nothing changed
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: zcode-release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: windows-latest
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+      tag: ${{ steps.meta.outputs.tag }}
+      acp: ${{ steps.meta.outputs.acp }}
+      cli: ${{ steps.meta.outputs.cli }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Sync upstream package versions
+        id: update
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Push-Location portable
+          try {
+            npm install --package-lock-only --ignore-scripts --no-audit --no-fund zcode-acp-server@latest zcode-app-cli@latest | Out-Host
+            if ($LASTEXITCODE -ne 0) { throw "npm install failed with exit code $LASTEXITCODE" }
+          } finally {
+            Pop-Location
+          }
+          git diff --quiet -- portable/package.json portable/package-lock.json
+          $changed = ($LASTEXITCODE -ne 0)
+          "changed=$($changed.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+
+      - name: Commit synced lockfile
+        if: steps.update.outputs.changed == 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add portable/package.json portable/package-lock.json
+          git commit -m 'chore: sync upstream zcode packages'
+          git push origin "HEAD:${{ github.ref_name }}"
+
+      - name: Upload synced manifest for build jobs
+        uses: actions/upload-artifact@v4
+        with:
+          name: portable-manifest
+          path: |
+            portable/package.json
+            portable/package-lock.json
+          if-no-files-found: error
+
+      - name: Resolve versions and release tag
+        id: meta
+        shell: pwsh
+        run: |
+          $lock = Get-Content portable/package-lock.json -Raw | ConvertFrom-Json -AsHashtable
+          $acp = $lock.packages['node_modules/zcode-acp-server'].version
+          $cli = $lock.packages['node_modules/zcode-app-cli'].version
+          $tag = "v$cli-acp$acp"
+          "acp=$acp" >> $env:GITHUB_OUTPUT
+          "cli=$cli" >> $env:GITHUB_OUTPUT
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+
+      - name: Decide whether to build
+        id: decide
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = '${{ steps.meta.outputs.tag }}'
+          $changed = '${{ steps.update.outputs.changed }}' -eq 'true'
+          $force = '${{ inputs.force }}' -eq 'true'
+          $exists = $false
+          gh release view $tag --repo '${{ github.repository }}' *> $null
+          if ($LASTEXITCODE -eq 0) { $exists = $true }
+          $run = $force -or $changed -or (-not $exists)
+          "run=$($run.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+          Write-Host "tag=$tag changed=$changed force=$force exists=$exists run=$run"
+
+  build:
+    needs: prepare
+    if: needs.prepare.outputs.run == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, arm64]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use synced upstream versions
+        uses: actions/download-artifact@v4
+        with:
+          name: portable-manifest
+          path: portable
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.arch == 'arm64' && 'aarch64-pc-windows-msvc' || 'x86_64-pc-windows-msvc' }}
+          components: ${{ matrix.arch == 'x64' && 'clippy' || '' }}
+
+      - name: Run Rust unit tests and clippy
+        if: matrix.arch == 'x64'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          cargo test
+          if ($LASTEXITCODE -ne 0) { throw "cargo test failed with exit code $LASTEXITCODE" }
+          cargo clippy --all-targets -- -D warnings
+          if ($LASTEXITCODE -ne 0) { throw "cargo clippy failed with exit code $LASTEXITCODE" }
+
+      - name: Ensure MSVC ARM64 build tools
+        if: matrix.arch == 'arm64'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath | Select-Object -First 1
+          if (-not $vs) { throw 'Visual Studio installation with MSVC x64 tools not found' }
+          $armLink = Get-ChildItem (Join-Path $vs 'VC\Tools\MSVC') -Directory |
+            ForEach-Object { Join-Path $_.FullName 'bin\Hostx64\arm64\link.exe' } |
+            Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } |
+            Select-Object -First 1
+          if ($armLink) { Write-Host "ARM64 linker: $armLink"; exit 0 }
+          Write-Host 'Installing MSVC ARM64 build tools...'
+          $setup = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\setup.exe'
+          if (-not (Test-Path -LiteralPath $setup -PathType Leaf)) { throw "Visual Studio Installer not found: $setup" }
+          & $setup modify --installPath $vs --add Microsoft.VisualStudio.Component.VC.Tools.ARM64 --passive --norestart --wait
+          $code = $LASTEXITCODE
+          $armLink = Get-ChildItem (Join-Path $vs 'VC\Tools\MSVC') -Directory |
+            ForEach-Object { Join-Path $_.FullName 'bin\Hostx64\arm64\link.exe' } |
+            Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } |
+            Select-Object -First 1
+          if (-not $armLink) { throw "ARM64 build tools still missing (setup exit code $code)" }
+          Write-Host "ARM64 linker: $armLink"
+
+      - name: Build portable bundle (${{ matrix.arch }})
+        shell: powershell
+        run: ./install.ps1 -Arch ${{ matrix.arch }} -OutDir dist/ZCode
+
+      - name: Package zip
+        shell: powershell
+        run: Compress-Archive -Path dist/ZCode -DestinationPath "zcode-windows-${{ matrix.arch }}.zip" -CompressionLevel Optimal -Force
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zcode-windows-${{ matrix.arch }}
+          path: zcode-windows-${{ matrix.arch }}.zip
+          if-no-files-found: error
+
+  release:
+    needs: [prepare, build]
+    if: needs.prepare.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          CLI: ${{ needs.prepare.outputs.cli }}
+          ACP: ${{ needs.prepare.outputs.acp }}
+        run: |
+          set -euo pipefail
+          ls -la artifacts
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" artifacts/*.zip --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" artifacts/*.zip --repo "$GITHUB_REPOSITORY" \
+              --title "ZCode $CLI (ACP $ACP)" \
+              --notes "Portable ZCode for Windows x64 and ARM64.
+
+          - [zcode-app-cli](https://github.com/kingsword09/zcode-cli): \`$CLI\`
+          - [zcode-acp-server](https://github.com/william0wang/zcode-acp): \`$ACP\`
+          - [Node.js](https://nodejs.org/): latest 24.x (bundled per architecture)
+
+          Unpack and run \`zcode.exe\`, or point your ACP client at \`zcode-acp.exe\`.
+          See \`LICENSE\`, \`NOTICE\`, \`THIRD-PARTY-NOTICES.md\`, and \`runtime/LICENSE\` inside the archive for full license and upstream attribution details."
+          fi
