@@ -27,9 +27,9 @@ jobs:
       acp: ${{ steps.meta.outputs.acp }}
       cli: ${{ steps.meta.outputs.cli }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
 
@@ -62,7 +62,7 @@ jobs:
           git push origin "HEAD:${{ github.ref_name }}"
 
       - name: Upload synced manifest for build jobs
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: portable-manifest
           path: |
@@ -99,10 +99,12 @@ jobs:
             if ($LASTEXITCODE -eq 0) { $exists = $true }
           } finally {
             $PSNativeCommandUseErrorActionPreference = $prevNativePref
+            $global:LASTEXITCODE = 0
           }
           $run = $force -or $changed -or (-not $exists)
           "run=$($run.ToString().ToLower())" >> $env:GITHUB_OUTPUT
           Write-Host "tag=$tag changed=$changed force=$force exists=$exists run=$run"
+          exit 0
 
   build:
     needs: prepare
@@ -113,10 +115,10 @@ jobs:
         arch: [x64, arm64]
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Use synced upstream versions
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: portable-manifest
           path: portable
@@ -160,6 +162,7 @@ jobs:
             Select-Object -First 1
           if (-not $armLink) { throw "ARM64 build tools still missing (setup exit code $code)" }
           Write-Host "ARM64 linker: $armLink"
+          exit 0
 
       - name: Build portable bundle (${{ matrix.arch }})
         shell: powershell
@@ -169,7 +172,7 @@ jobs:
         shell: powershell
         run: Compress-Archive -Path dist/ZCode -DestinationPath "zcode-windows-${{ matrix.arch }}.zip" -CompressionLevel Optimal -Force
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: zcode-windows-${{ matrix.arch }}
           path: zcode-windows-${{ matrix.arch }}.zip
@@ -180,7 +183,7 @@ jobs:
     if: needs.prepare.outputs.run == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: artifacts
           merge-multiple: true
