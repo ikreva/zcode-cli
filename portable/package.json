@@ -2,7 +2,7 @@
   "name": "zcode-portable",
   "private": true,
   "dependencies": {
-    "zcode-acp-server": "^0.120.2",
+    "zcode-acp-server": "^0.120.6",
     "zcode-app-cli": "^4.2.1-57"
   }
 }
